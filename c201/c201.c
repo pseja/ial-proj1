@@ -39,7 +39,7 @@
 
 #include "c201.h"
 
-#include <stdio.h> // printf
+#include <stdio.h>  // printf
 #include <stdlib.h> // malloc, free
 
 bool error_flag;
@@ -49,9 +49,10 @@ bool solved;
  * Vytiskne upozornění na to, že došlo k chybě. Nastaví error_flag na logickou 1.
  * Tato funkce bude volána z některých dále implementovaných operací.
  */
-void List_Error(void) {
-	printf("*ERROR* The program has performed an illegal operation.\n");
-	error_flag = true;
+void List_Error(void)
+{
+    printf("*ERROR* The program has performed an illegal operation.\n");
+    error_flag = true;
 }
 
 /**
@@ -63,8 +64,11 @@ void List_Error(void) {
  *
  * @param list Ukazatel na strukturu jednosměrně vázaného seznamu
  */
-void List_Init( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_Init(List *list)
+{
+    list->firstElement = NULL;
+    list->activeElement = NULL;
+    list->currentLength = 0;
 }
 
 /**
@@ -74,8 +78,18 @@ void List_Init( List *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  **/
-void List_Dispose( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_Dispose(List *list)
+{
+    ListElementPtr curr = list->firstElement;
+
+    while (curr != NULL)
+    {
+        ListElementPtr next = curr->nextElement;
+        free(curr);
+        curr = next;
+    }
+
+    List_Init(list);
 }
 
 /**
@@ -86,8 +100,19 @@ void List_Dispose( List *list ) {
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  * @param data Hodnota k vložení na začátek seznamu
  */
-void List_InsertFirst( List *list, int data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_InsertFirst(List *list, int data)
+{
+    ListElementPtr new = malloc(sizeof(ListElementPtr));
+    if (new == NULL)
+    {
+        List_Error();
+        return;
+    }
+
+    new->data = data;
+    new->nextElement = list->firstElement;
+    list->firstElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -96,8 +121,9 @@ void List_InsertFirst( List *list, int data ) {
  * zda je seznam list prázdný.
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  */
-void List_First( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_First(List *list)
+{
+    list->activeElement = list->firstElement;
 }
 
 /**
@@ -107,8 +133,15 @@ void List_First( List *list ) {
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  * @param dataPtr Ukazatel na cílovou proměnnou
  */
-void List_GetFirst( List *list, int *dataPtr ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_GetFirst(List *list, int *dataPtr)
+{
+    if (list->currentLength <= 0)
+    {
+        List_Error();
+        return;
+    }
+
+    *dataPtr = list->firstElement->data;
 }
 
 /**
@@ -118,8 +151,22 @@ void List_GetFirst( List *list, int *dataPtr ) {
  *
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  */
-void List_DeleteFirst( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_DeleteFirst(List *list)
+{
+    if (list->currentLength <= 0)
+    {
+        return;
+    }
+
+    if (list->firstElement == list->activeElement)
+    {
+        list->activeElement = NULL;
+    }
+
+    ListElementPtr tmp = list->firstElement;
+    list->firstElement = list->firstElement->nextElement;
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -129,8 +176,17 @@ void List_DeleteFirst( List *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  */
-void List_DeleteAfter( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_DeleteAfter(List *list)
+{
+    if (!List_IsActive(list) || list->activeElement->nextElement == NULL)
+    {
+        return;
+    }
+
+    ListElementPtr tmp = list->activeElement->nextElement;
+    list->activeElement->nextElement = list->activeElement->nextElement->nextElement;
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -142,8 +198,24 @@ void List_DeleteAfter( List *list ) {
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  * @param data Hodnota k vložení do seznamu za právě aktivní prvek
  */
-void List_InsertAfter( List *list, int data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_InsertAfter(List *list, int data)
+{
+    if (!List_IsActive(list))
+    {
+        return;
+    }
+
+    ListElementPtr new = malloc(sizeof(ListElementPtr));
+    if (new == NULL)
+    {
+        List_Error();
+        return;
+    }
+
+    new->data = data;
+    new->nextElement = list->activeElement->nextElement;
+    list->activeElement->nextElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -153,8 +225,15 @@ void List_InsertAfter( List *list, int data ) {
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  * @param dataPtr Ukazatel na cílovou proměnnou
  */
-void List_GetValue( List *list, int *dataPtr ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_GetValue(List *list, int *dataPtr)
+{
+    if (!List_IsActive(list))
+    {
+        List_Error();
+        return;
+    }
+
+    *dataPtr = list->activeElement->data;
 }
 
 /**
@@ -164,8 +243,14 @@ void List_GetValue( List *list, int *dataPtr ) {
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  * @param data Nová hodnota právě aktivního prvku
  */
-void List_SetValue( List *list, int data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_SetValue(List *list, int data)
+{
+    if (!List_IsActive(list))
+    {
+        return;
+    }
+
+    list->activeElement->data = data;
 }
 
 /**
@@ -175,8 +260,14 @@ void List_SetValue( List *list, int data ) {
  *
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  */
-void List_Next( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void List_Next(List *list)
+{
+    if (!List_IsActive(list))
+    {
+        return;
+    }
+
+    list->activeElement = list->activeElement->nextElement;
 }
 
 /**
@@ -185,9 +276,9 @@ void List_Next( List *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu jednosměrně vázaného seznamu
  */
-int List_IsActive( List *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
-	return 0;
+int List_IsActive(List *list)
+{
+    return list->activeElement != NULL;
 }
 
 /* Konec c201.c */
