@@ -64,9 +64,10 @@ bool solved;
  * Vytiskne upozornění na to, že došlo k chybě.
  * Tato funkce bude volána z některých dále implementovaných operací.
  */
-void DLL_Error(void) {
-	printf("*ERROR* The program has performed an illegal operation.\n");
-	error_flag = true;
+void DLL_Error(void)
+{
+    printf("*ERROR* The program has performed an illegal operation.\n");
+    error_flag = true;
 }
 
 /**
@@ -78,8 +79,12 @@ void DLL_Error(void) {
  *
  * @param list Ukazatel na strukturu dvousměrně vázaného seznamu
  */
-void DLL_Init( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_Init(DLList *list)
+{
+    list->firstElement = NULL;
+    list->activeElement = NULL;
+    list->lastElement = NULL;
+    list->currentLength = 0;
 }
 
 /**
@@ -89,8 +94,18 @@ void DLL_Init( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_Dispose( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_Dispose(DLList *list)
+{
+    DLLElementPtr curr = list->firstElement;
+
+    while (curr != NULL)
+    {
+        DLLElementPtr next = curr->nextElement;
+        free(curr);
+        curr = next;
+    }
+
+    DLL_Init(list);
 }
 
 /**
@@ -101,8 +116,20 @@ void DLL_Dispose( DLList *list ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param data Hodnota k vložení na začátek seznamu
  */
-void DLL_InsertFirst( DLList *list, long data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_InsertFirst(DLList *list, long data)
+{
+    DLLElementPtr new = malloc(sizeof(DLLElementPtr));
+    if (new == NULL)
+    {
+        DLL_Error();
+        return;
+    }
+
+    new->data = data;
+    new->previousElement = NULL;
+    new->nextElement = list->firstElement;
+    list->firstElement->previousElement = new;
+    list->firstElement = new;
 }
 
 /**
@@ -113,8 +140,9 @@ void DLL_InsertFirst( DLList *list, long data ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param data Hodnota k vložení na konec seznamu
  */
-void DLL_InsertLast( DLList *list, long data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_InsertLast(DLList *list, long data)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -124,8 +152,9 @@ void DLL_InsertLast( DLList *list, long data ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_First( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_First(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -135,8 +164,9 @@ void DLL_First( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_Last( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_Last(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -146,8 +176,9 @@ void DLL_Last( DLList *list ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param dataPtr Ukazatel na cílovou proměnnou
  */
-void DLL_GetFirst( DLList *list, long *dataPtr ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_GetFirst(DLList *list, long *dataPtr)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -157,8 +188,9 @@ void DLL_GetFirst( DLList *list, long *dataPtr ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param dataPtr Ukazatel na cílovou proměnnou
  */
-void DLL_GetLast( DLList *list, long *dataPtr ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_GetLast(DLList *list, long *dataPtr)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -168,8 +200,9 @@ void DLL_GetLast( DLList *list, long *dataPtr ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_DeleteFirst( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_DeleteFirst(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -179,8 +212,9 @@ void DLL_DeleteFirst( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_DeleteLast( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_DeleteLast(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -190,8 +224,9 @@ void DLL_DeleteLast( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_DeleteAfter( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_DeleteAfter(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -201,8 +236,9 @@ void DLL_DeleteAfter( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_DeleteBefore( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_DeleteBefore(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -214,8 +250,9 @@ void DLL_DeleteBefore( DLList *list ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param data Hodnota k vložení do seznamu za právě aktivní prvek
  */
-void DLL_InsertAfter( DLList *list, long data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_InsertAfter(DLList *list, long data)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -227,8 +264,9 @@ void DLL_InsertAfter( DLList *list, long data ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param data Hodnota k vložení do seznamu před právě aktivní prvek
  */
-void DLL_InsertBefore( DLList *list, long data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_InsertBefore(DLList *list, long data)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -238,8 +276,9 @@ void DLL_InsertBefore( DLList *list, long data ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param dataPtr Ukazatel na cílovou proměnnou
  */
-void DLL_GetValue( DLList *list, long *dataPtr ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_GetValue(DLList *list, long *dataPtr)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -249,8 +288,9 @@ void DLL_GetValue( DLList *list, long *dataPtr ) {
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  * @param data Nová hodnota právě aktivního prvku
  */
-void DLL_SetValue( DLList *list, long data ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_SetValue(DLList *list, long data)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -260,10 +300,10 @@ void DLL_SetValue( DLList *list, long data ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_Next( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_Next(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
-
 
 /**
  * Posune aktivitu na předchozí prvek seznamu list.
@@ -272,8 +312,9 @@ void DLL_Next( DLList *list ) {
  *
  * @param list Ukazatel na inicializovanou strukturu dvousměrně vázaného seznamu
  */
-void DLL_Previous( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
+void DLL_Previous(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
 }
 
 /**
@@ -284,9 +325,10 @@ void DLL_Previous( DLList *list ) {
  *
  * @returns Nenulovou hodnotu v případě aktivity prvku seznamu, jinak nulu
  */
-bool DLL_IsActive( DLList *list ) {
-	solved = false; /* V případě řešení, smažte tento řádek! */
-	return 0;
+bool DLL_IsActive(DLList *list)
+{
+    solved = false; /* V případě řešení, smažte tento řádek! */
+    return 0;
 }
 
 /* Konec c206.c */
