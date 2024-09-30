@@ -102,7 +102,7 @@ void List_Dispose(List *list)
  */
 void List_InsertFirst(List *list, int data)
 {
-    ListElementPtr new = malloc(sizeof(ListElementPtr));
+    struct ListElement *new = malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
         List_Error();
@@ -205,7 +205,7 @@ void List_InsertAfter(List *list, int data)
         return;
     }
 
-    ListElementPtr new = malloc(sizeof(ListElementPtr));
+    struct ListElement *new = malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
         List_Error();
