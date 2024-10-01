@@ -118,7 +118,7 @@ void DLL_Dispose(DLList *list)
  */
 void DLL_InsertFirst(DLList *list, long data)
 {
-    DLLElementPtr new = malloc(sizeof(DLLElementPtr));
+    struct DLLElement *new = malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
         DLL_Error();
@@ -126,10 +126,21 @@ void DLL_InsertFirst(DLList *list, long data)
     }
 
     new->data = data;
-    new->previousElement = NULL;
     new->nextElement = list->firstElement;
-    list->firstElement->previousElement = new;
+    new->previousElement = NULL;
+
+    if (list->firstElement != NULL)
+    {
+        list->firstElement->previousElement = new;
+    }
+
+    if (list->lastElement == NULL)
+    {
+        list->lastElement = new;
+    }
+
     list->firstElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -142,7 +153,29 @@ void DLL_InsertFirst(DLList *list, long data)
  */
 void DLL_InsertLast(DLList *list, long data)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    if (new == NULL)
+    {
+        DLL_Error();
+        return;
+    }
+
+    new->data = data;
+    new->nextElement = NULL;
+    new->previousElement = list->lastElement;
+
+    if (list->lastElement != NULL)
+    {
+        list->lastElement->nextElement = new;
+    }
+
+    if (list->firstElement == NULL)
+    {
+        list->firstElement = new;
+    }
+
+    list->lastElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -154,7 +187,7 @@ void DLL_InsertLast(DLList *list, long data)
  */
 void DLL_First(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    list->activeElement = list->firstElement;
 }
 
 /**
@@ -166,7 +199,7 @@ void DLL_First(DLList *list)
  */
 void DLL_Last(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    list->activeElement = list->lastElement;
 }
 
 /**
@@ -178,7 +211,13 @@ void DLL_Last(DLList *list)
  */
 void DLL_GetFirst(DLList *list, long *dataPtr)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (list->currentLength <= 0)
+    {
+        DLL_Error();
+        return;
+    }
+
+    *dataPtr = list->firstElement->data;
 }
 
 /**
@@ -190,7 +229,13 @@ void DLL_GetFirst(DLList *list, long *dataPtr)
  */
 void DLL_GetLast(DLList *list, long *dataPtr)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (list->currentLength <= 0)
+    {
+        DLL_Error();
+        return;
+    }
+
+    *dataPtr = list->lastElement->data;
 }
 
 /**
@@ -202,7 +247,30 @@ void DLL_GetLast(DLList *list, long *dataPtr)
  */
 void DLL_DeleteFirst(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (list->firstElement == list->activeElement)
+    {
+        list->activeElement = NULL;
+    }
+
+    if (list->currentLength <= 0)
+    {
+        return;
+    }
+
+    DLLElementPtr tmp = list->firstElement;
+    list->firstElement = tmp->nextElement;
+
+    if (list->firstElement == NULL)
+    {
+        list->lastElement = NULL;
+    }
+    else
+    {
+        list->firstElement->previousElement = NULL;
+    }
+
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -214,7 +282,30 @@ void DLL_DeleteFirst(DLList *list)
  */
 void DLL_DeleteLast(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (list->lastElement == list->activeElement)
+    {
+        list->activeElement = NULL;
+    }
+
+    if (list->currentLength <= 0)
+    {
+        return;
+    }
+
+    DLLElementPtr tmp = list->lastElement;
+    list->lastElement = tmp->previousElement;
+
+    if (list->lastElement == NULL)
+    {
+        list->firstElement = NULL;
+    }
+    else
+    {
+        list->lastElement->nextElement = NULL;
+    }
+
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -226,7 +317,25 @@ void DLL_DeleteLast(DLList *list)
  */
 void DLL_DeleteAfter(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list) || list->activeElement == list->lastElement)
+    {
+        return;
+    }
+
+    DLLElementPtr tmp = list->activeElement->nextElement;
+    list->activeElement->nextElement = tmp->nextElement;
+
+    if (list->activeElement->nextElement != NULL)
+    {
+        list->activeElement->nextElement->previousElement = list->activeElement;
+    }
+    else
+    {
+        list->lastElement = list->activeElement;
+    }
+
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -238,7 +347,25 @@ void DLL_DeleteAfter(DLList *list)
  */
 void DLL_DeleteBefore(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list) || list->activeElement == list->firstElement)
+    {
+        return;
+    }
+
+    DLLElementPtr tmp = list->activeElement->previousElement;
+    list->activeElement->previousElement = tmp->previousElement;
+
+    if (list->activeElement->previousElement != NULL)
+    {
+        list->activeElement->previousElement->nextElement = list->activeElement;
+    }
+    else
+    {
+        list->firstElement = list->activeElement;
+    }
+
+    free(tmp);
+    list->currentLength--;
 }
 
 /**
@@ -252,7 +379,32 @@ void DLL_DeleteBefore(DLList *list)
  */
 void DLL_InsertAfter(DLList *list, long data)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        return;
+    }
+
+    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    if (new == NULL)
+    {
+        DLL_Error();
+        return;
+    }
+
+    new->data = data;
+    new->previousElement = list->activeElement;
+    new->nextElement = list->activeElement->nextElement;
+    if (list->activeElement->nextElement != NULL)
+    {
+        list->activeElement->nextElement->previousElement = new;
+    }
+    else
+    {
+        list->lastElement = new;
+    }
+
+    list->activeElement->nextElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -266,7 +418,32 @@ void DLL_InsertAfter(DLList *list, long data)
  */
 void DLL_InsertBefore(DLList *list, long data)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        return;
+    }
+
+    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    if (new == NULL)
+    {
+        DLL_Error();
+        return;
+    }
+
+    new->data = data;
+    new->nextElement = list->activeElement;
+    new->previousElement = list->activeElement->previousElement;
+    if (list->activeElement->previousElement != NULL)
+    {
+        list->activeElement->previousElement->nextElement = new;
+    }
+    else
+    {
+        list->firstElement = new;
+    }
+
+    list->activeElement->previousElement = new;
+    list->currentLength++;
 }
 
 /**
@@ -278,7 +455,13 @@ void DLL_InsertBefore(DLList *list, long data)
  */
 void DLL_GetValue(DLList *list, long *dataPtr)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        DLL_Error();
+        return;
+    }
+
+    *dataPtr = list->activeElement->data;
 }
 
 /**
@@ -290,7 +473,12 @@ void DLL_GetValue(DLList *list, long *dataPtr)
  */
 void DLL_SetValue(DLList *list, long data)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        return;
+    }
+
+    list->activeElement->data = data;
 }
 
 /**
@@ -302,7 +490,12 @@ void DLL_SetValue(DLList *list, long data)
  */
 void DLL_Next(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        return;
+    }
+
+    list->activeElement = list->activeElement->nextElement;
 }
 
 /**
@@ -314,7 +507,12 @@ void DLL_Next(DLList *list)
  */
 void DLL_Previous(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
+    if (!DLL_IsActive(list))
+    {
+        return;
+    }
+
+    list->activeElement = list->activeElement->previousElement;
 }
 
 /**
@@ -327,8 +525,7 @@ void DLL_Previous(DLList *list)
  */
 bool DLL_IsActive(DLList *list)
 {
-    solved = false; /* V případě řešení, smažte tento řádek! */
-    return 0;
+    return list->activeElement != NULL;
 }
 
 /* Konec c206.c */
