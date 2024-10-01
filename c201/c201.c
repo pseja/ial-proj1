@@ -89,7 +89,9 @@ void List_Dispose(List *list)
         curr = next;
     }
 
-    List_Init(list);
+    list->firstElement = NULL;
+    list->activeElement = NULL;
+    list->currentLength = 0;
 }
 
 /**
@@ -102,7 +104,7 @@ void List_Dispose(List *list)
  */
 void List_InsertFirst(List *list, int data)
 {
-    struct ListElement *new = malloc(sizeof(struct ListElement));
+    ListElementPtr new = (ListElementPtr)malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
         List_Error();
@@ -178,13 +180,13 @@ void List_DeleteFirst(List *list)
  */
 void List_DeleteAfter(List *list)
 {
-    if (!List_IsActive(list) || list->activeElement->nextElement == NULL)
+    if (list->activeElement == NULL || list->activeElement->nextElement == NULL)
     {
         return;
     }
 
     ListElementPtr tmp = list->activeElement->nextElement;
-    list->activeElement->nextElement = list->activeElement->nextElement->nextElement;
+    list->activeElement->nextElement = tmp->nextElement;
     free(tmp);
     list->currentLength--;
 }
@@ -200,12 +202,12 @@ void List_DeleteAfter(List *list)
  */
 void List_InsertAfter(List *list, int data)
 {
-    if (!List_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
 
-    struct ListElement *new = malloc(sizeof(struct ListElement));
+    ListElementPtr new = (ListElementPtr)malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
         List_Error();
@@ -227,7 +229,7 @@ void List_InsertAfter(List *list, int data)
  */
 void List_GetValue(List *list, int *dataPtr)
 {
-    if (!List_IsActive(list))
+    if (list->activeElement == NULL)
     {
         List_Error();
         return;
@@ -245,7 +247,7 @@ void List_GetValue(List *list, int *dataPtr)
  */
 void List_SetValue(List *list, int data)
 {
-    if (!List_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
@@ -262,7 +264,7 @@ void List_SetValue(List *list, int data)
  */
 void List_Next(List *list)
 {
-    if (!List_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }

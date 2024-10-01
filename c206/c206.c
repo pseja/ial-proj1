@@ -105,7 +105,10 @@ void DLL_Dispose(DLList *list)
         curr = next;
     }
 
-    DLL_Init(list);
+    list->firstElement = NULL;
+    list->activeElement = NULL;
+    list->lastElement = NULL;
+    list->currentLength = 0;
 }
 
 /**
@@ -118,7 +121,7 @@ void DLL_Dispose(DLList *list)
  */
 void DLL_InsertFirst(DLList *list, long data)
 {
-    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
         DLL_Error();
@@ -153,7 +156,7 @@ void DLL_InsertFirst(DLList *list, long data)
  */
 void DLL_InsertLast(DLList *list, long data)
 {
-    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
         DLL_Error();
@@ -317,7 +320,7 @@ void DLL_DeleteLast(DLList *list)
  */
 void DLL_DeleteAfter(DLList *list)
 {
-    if (!DLL_IsActive(list) || list->activeElement == list->lastElement)
+    if (list->activeElement == NULL || list->activeElement == list->lastElement)
     {
         return;
     }
@@ -347,7 +350,7 @@ void DLL_DeleteAfter(DLList *list)
  */
 void DLL_DeleteBefore(DLList *list)
 {
-    if (!DLL_IsActive(list) || list->activeElement == list->firstElement)
+    if (list->activeElement == NULL || list->activeElement == list->firstElement)
     {
         return;
     }
@@ -379,12 +382,12 @@ void DLL_DeleteBefore(DLList *list)
  */
 void DLL_InsertAfter(DLList *list, long data)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
 
-    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
         DLL_Error();
@@ -418,12 +421,12 @@ void DLL_InsertAfter(DLList *list, long data)
  */
 void DLL_InsertBefore(DLList *list, long data)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
 
-    struct DLLElement *new = malloc(sizeof(struct DLLElement));
+    DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
         DLL_Error();
@@ -455,7 +458,7 @@ void DLL_InsertBefore(DLList *list, long data)
  */
 void DLL_GetValue(DLList *list, long *dataPtr)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         DLL_Error();
         return;
@@ -473,7 +476,7 @@ void DLL_GetValue(DLList *list, long *dataPtr)
  */
 void DLL_SetValue(DLList *list, long data)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
@@ -490,7 +493,7 @@ void DLL_SetValue(DLList *list, long data)
  */
 void DLL_Next(DLList *list)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
@@ -507,7 +510,7 @@ void DLL_Next(DLList *list)
  */
 void DLL_Previous(DLList *list)
 {
-    if (!DLL_IsActive(list))
+    if (list->activeElement == NULL)
     {
         return;
     }
