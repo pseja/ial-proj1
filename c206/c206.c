@@ -81,9 +81,11 @@ void DLL_Error(void)
  */
 void DLL_Init(DLList *list)
 {
+    // nastavím ukazatele aby nikam neukazovaly
     list->firstElement = NULL;
     list->activeElement = NULL;
     list->lastElement = NULL;
+    // nastavím velikost na 0
     list->currentLength = 0;
 }
 
@@ -96,6 +98,8 @@ void DLL_Init(DLList *list)
  */
 void DLL_Dispose(DLList *list)
 {
+    // loopuju od prvního prvku a postupně uvolňuju elementy, dokud není následující element NULL
+    // nextElement = NULL znamená, že jsem na konci listu a už není co dalšího uvolňovat
     DLLElementPtr curr = list->firstElement;
 
     while (curr != NULL)
@@ -105,6 +109,8 @@ void DLL_Dispose(DLList *list)
         curr = next;
     }
 
+    // uvádíme list do stavu, ve kterém se nacházel po inicializaci.
+    // mohl jsem tu zavolat List_Init, ale píše se, že nemám využívat implementované funkce
     list->firstElement = NULL;
     list->activeElement = NULL;
     list->lastElement = NULL;
@@ -121,6 +127,7 @@ void DLL_Dispose(DLList *list)
  */
 void DLL_InsertFirst(DLList *list, long data)
 {
+    // alokuju nový element
     DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
@@ -128,20 +135,24 @@ void DLL_InsertFirst(DLList *list, long data)
         return;
     }
 
+    // nastavím hodnoty nového prvku
     new->data = data;
     new->nextElement = list->firstElement;
     new->previousElement = NULL;
 
+    // pokud má seznam první element, nastavím jeho předchůdce na nový element
     if (list->firstElement != NULL)
     {
         list->firstElement->previousElement = new;
     }
 
+    // pokud seznam nemá poslední element nastavím ho na nový element
     if (list->lastElement == NULL)
     {
         list->lastElement = new;
     }
 
+    // první element nastavím na nový element a přičtu velikost
     list->firstElement = new;
     list->currentLength++;
 }
@@ -156,6 +167,7 @@ void DLL_InsertFirst(DLList *list, long data)
  */
 void DLL_InsertLast(DLList *list, long data)
 {
+    // alokuju nový element
     DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
@@ -163,20 +175,24 @@ void DLL_InsertLast(DLList *list, long data)
         return;
     }
 
+    // nastavím hodnoty nového elementu
     new->data = data;
     new->nextElement = NULL;
     new->previousElement = list->lastElement;
 
+    // pokud má seznam poslední element, nastavím jeho následníka na nový element
     if (list->lastElement != NULL)
     {
         list->lastElement->nextElement = new;
     }
 
+    // pokud seznam nemá první element nastavím ho na nový element
     if (list->firstElement == NULL)
     {
         list->firstElement = new;
     }
 
+    // poslední element nastavím na nový element a přičtu velikost
     list->lastElement = new;
     list->currentLength++;
 }
@@ -190,6 +206,7 @@ void DLL_InsertLast(DLList *list, long data)
  */
 void DLL_First(DLList *list)
 {
+    // nastavím aktivní element na první element
     list->activeElement = list->firstElement;
 }
 
@@ -202,6 +219,7 @@ void DLL_First(DLList *list)
  */
 void DLL_Last(DLList *list)
 {
+    // nastavím aktivní element na poslední element
     list->activeElement = list->lastElement;
 }
 
@@ -220,6 +238,7 @@ void DLL_GetFirst(DLList *list, long *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu prvního elementu
     *dataPtr = list->firstElement->data;
 }
 
@@ -238,6 +257,7 @@ void DLL_GetLast(DLList *list, long *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu posledního elementu
     *dataPtr = list->lastElement->data;
 }
 
@@ -260,18 +280,22 @@ void DLL_DeleteFirst(DLList *list)
         return;
     }
 
+    // uložím si ukazatel na první element
     DLLElementPtr tmp = list->firstElement;
+    // nastavím první element na element na jeho následníka
     list->firstElement = tmp->nextElement;
 
+    // jestli první element neexistuje, tak neexistuje ani poslední
     if (list->firstElement == NULL)
     {
         list->lastElement = NULL;
     }
-    else
+    else // jestli existuje první element, tak jeho předchůdce nastavím na NULL
     {
         list->firstElement->previousElement = NULL;
     }
 
+    // uvolním předchozí první element a zmenším velikost
     free(tmp);
     list->currentLength--;
 }
@@ -295,18 +319,22 @@ void DLL_DeleteLast(DLList *list)
         return;
     }
 
+    // uložím si ukazatel na poslední element
     DLLElementPtr tmp = list->lastElement;
+    // nastavím poslední element na jeho předchůdce
     list->lastElement = tmp->previousElement;
 
+    // jestli list nemá poslední element, tak nemá ani první element
     if (list->lastElement == NULL)
     {
         list->firstElement = NULL;
     }
-    else
+    else // jestli existuje poslední element, tak jeho následující element nastavím na NULL
     {
         list->lastElement->nextElement = NULL;
     }
 
+    // uvolním předchozí poslední element a zmenším velikost
     free(tmp);
     list->currentLength--;
 }
@@ -325,18 +353,22 @@ void DLL_DeleteAfter(DLList *list)
         return;
     }
 
+    // uložím si ukazatel na následníka aktivního elementu
     DLLElementPtr tmp = list->activeElement->nextElement;
+    // nastavím následníka aktivního elementu na následníka předchozího následníka elementu po aktivním elementu
     list->activeElement->nextElement = tmp->nextElement;
 
+    // pokud má aktivní element následníka tak nastavím následníkův předchozí element na aktivní element
     if (list->activeElement->nextElement != NULL)
     {
         list->activeElement->nextElement->previousElement = list->activeElement;
     }
-    else
+    else // pokud nemá aktivní element následníka, tak je aktivní element poslední
     {
         list->lastElement = list->activeElement;
     }
 
+    // uvolním předchozího následníka aktivního elementu a zmenším velikost
     free(tmp);
     list->currentLength--;
 }
@@ -355,18 +387,22 @@ void DLL_DeleteBefore(DLList *list)
         return;
     }
 
+    // uložím si ukazatel na předchůdce aktivního elementu
     DLLElementPtr tmp = list->activeElement->previousElement;
+    // nastavím předchůdce aktivního elementu na předchůdce předchozího předchůdce elementu před aktivním elementem
     list->activeElement->previousElement = tmp->previousElement;
 
+    // pokud má aktivní element předchůdce tak nastavím předchůdcův následující element na aktivní element
     if (list->activeElement->previousElement != NULL)
     {
         list->activeElement->previousElement->nextElement = list->activeElement;
     }
-    else
+    else // pokud nemá aktivní element předchůdce, tak je aktivní element první
     {
         list->firstElement = list->activeElement;
     }
 
+    // uvolním předchozího předchůdce aktivního elementu a zmenším velikost
     free(tmp);
     list->currentLength--;
 }
@@ -387,6 +423,7 @@ void DLL_InsertAfter(DLList *list, long data)
         return;
     }
 
+    // alokuju nový element
     DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
@@ -394,18 +431,21 @@ void DLL_InsertAfter(DLList *list, long data)
         return;
     }
 
+    // nastavím data nového elementu
     new->data = data;
     new->previousElement = list->activeElement;
     new->nextElement = list->activeElement->nextElement;
+    // pokud existuje následník aktivního elementu nastavím jeho předchozí element na nový element
     if (list->activeElement->nextElement != NULL)
     {
         list->activeElement->nextElement->previousElement = new;
     }
-    else
+    else // pokud neexistuje, tak je nový element poslední element
     {
         list->lastElement = new;
     }
 
+    // nastavím následníka aktivního elementu na nový element a zvýším velikost
     list->activeElement->nextElement = new;
     list->currentLength++;
 }
@@ -426,6 +466,7 @@ void DLL_InsertBefore(DLList *list, long data)
         return;
     }
 
+    // alokuju nový element
     DLLElementPtr new = (DLLElementPtr)malloc(sizeof(struct DLLElement));
     if (new == NULL)
     {
@@ -433,18 +474,22 @@ void DLL_InsertBefore(DLList *list, long data)
         return;
     }
 
+    // nastavím data nového elementu
     new->data = data;
     new->nextElement = list->activeElement;
     new->previousElement = list->activeElement->previousElement;
+
+    // pokud existuje předchůdce aktivního elementu nastavím jeho následující element na nový element
     if (list->activeElement->previousElement != NULL)
     {
         list->activeElement->previousElement->nextElement = new;
     }
-    else
+    else // pokud neexistuje, tak je nový element první element
     {
         list->firstElement = new;
     }
 
+    // nastavím předchůdce aktivního elementu na nový element a zvýším velikost
     list->activeElement->previousElement = new;
     list->currentLength++;
 }
@@ -464,6 +509,7 @@ void DLL_GetValue(DLList *list, long *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu aktivního elementu
     *dataPtr = list->activeElement->data;
 }
 
@@ -481,6 +527,7 @@ void DLL_SetValue(DLList *list, long data)
         return;
     }
 
+    // nastavím hodnotu aktivního elementu na data
     list->activeElement->data = data;
 }
 
@@ -498,6 +545,7 @@ void DLL_Next(DLList *list)
         return;
     }
 
+    // posunu aktivní element na následující element
     list->activeElement = list->activeElement->nextElement;
 }
 
@@ -515,6 +563,7 @@ void DLL_Previous(DLList *list)
         return;
     }
 
+    // posunu aktivní element na předchozí element
     list->activeElement = list->activeElement->previousElement;
 }
 
@@ -528,6 +577,7 @@ void DLL_Previous(DLList *list)
  */
 bool DLL_IsActive(DLList *list)
 {
+    // vrátí 1 pokud aktivní element existuje, jinak 0
     return list->activeElement != NULL;
 }
 

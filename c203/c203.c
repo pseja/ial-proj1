@@ -95,11 +95,13 @@ void Queue_Init(Queue *queue)
         return;
     }
 
+    // prolezu frontu a nastavím hodnotu každého prvku na '*'
     for (int i = 0; i < QUEUE_SIZE; i++)
     {
         queue->array[i] = '*';
     }
 
+    // nastavím indexy na 0
     queue->firstIndex = 0;
     queue->freeIndex = 0;
 }
@@ -113,6 +115,7 @@ void Queue_Init(Queue *queue)
  */
 int nextIndex(int index)
 {
+    // když přelezu velikost seznamu, tak se pomocí modulo QUEUE_SIZE vrátím zase na začátek
     return (index + 1) % QUEUE_SIZE;
 }
 
@@ -124,6 +127,7 @@ int nextIndex(int index)
  */
 int Queue_IsEmpty(const Queue *queue)
 {
+    // fronta je prázdná, když se firstIndex shoduje s freeIndexem
     return queue->firstIndex == queue->freeIndex;
 }
 
@@ -136,6 +140,7 @@ int Queue_IsEmpty(const Queue *queue)
  */
 int Queue_IsFull(const Queue *queue)
 {
+    // fronta je plná, když se firstIndex shoduje s následujícím indexem freeIndexu
     return queue->firstIndex == nextIndex(queue->freeIndex);
 }
 
@@ -160,6 +165,7 @@ void Queue_Front(const Queue *queue, char *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu pole na indexu firstIndexu
     *dataPtr = queue->array[queue->firstIndex];
 }
 
@@ -179,6 +185,7 @@ void Queue_Remove(Queue *queue)
         return;
     }
     
+    // posunu první index díky nextIndexu
     queue->firstIndex = nextIndex(queue->firstIndex);
 }
 
@@ -200,7 +207,9 @@ void Queue_Dequeue(Queue *queue, char *dataPtr)
         return;
     }
 
+    // vrátím hodnotu
     Queue_Front(queue, dataPtr);
+    // posunu firstIndex
     Queue_Remove(queue);
 }
 
@@ -224,7 +233,9 @@ void Queue_Enqueue(Queue *queue, char data)
         return;
     }
 
+    // nastavím prvek na free indexu na hodnotu data
     queue->array[queue->freeIndex] = data;
+    // posunu freeIndex
     queue->freeIndex = nextIndex(queue->freeIndex);
 }
 

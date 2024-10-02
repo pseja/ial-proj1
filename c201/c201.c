@@ -80,6 +80,8 @@ void List_Init(List *list)
  **/
 void List_Dispose(List *list)
 {
+    // loopuju od prvního prvku a postupně uvolňuju elementy, dokud není následující element NULL 
+    // nextElement = NULL znamená, že jsem na konci listu a už není co dalšího uvolňovat
     ListElementPtr curr = list->firstElement;
 
     while (curr != NULL)
@@ -89,6 +91,9 @@ void List_Dispose(List *list)
         curr = next;
     }
 
+    // uvádíme list do stavu, ve kterém se nacházel po inicializaci.
+    // mohl jsem tu zavolat List_Init, ale v pozdějším úkolu se píše, že nemám využívat implementované funkce,
+    // tak jsem to radši nedělal
     list->firstElement = NULL;
     list->activeElement = NULL;
     list->currentLength = 0;
@@ -104,6 +109,7 @@ void List_Dispose(List *list)
  */
 void List_InsertFirst(List *list, int data)
 {
+    // alokuju nový prvek
     ListElementPtr new = (ListElementPtr)malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
@@ -111,8 +117,10 @@ void List_InsertFirst(List *list, int data)
         return;
     }
 
+    // nastavím hodnoty nového prvku
     new->data = data;
     new->nextElement = list->firstElement;
+    // změním první element na můj nový element a přičtu velikost listu
     list->firstElement = new;
     list->currentLength++;
 }
@@ -125,6 +133,7 @@ void List_InsertFirst(List *list, int data)
  */
 void List_First(List *list)
 {
+    // nastavím aktivní element na první element
     list->activeElement = list->firstElement;
 }
 
@@ -143,6 +152,7 @@ void List_GetFirst(List *list, int *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu prvního elementu
     *dataPtr = list->firstElement->data;
 }
 
@@ -165,8 +175,11 @@ void List_DeleteFirst(List *list)
         list->activeElement = NULL;
     }
 
+    // uložím si ukazatel na první element
     ListElementPtr tmp = list->firstElement;
-    list->firstElement = list->firstElement->nextElement;
+    // nastavím první element na následující element
+    list->firstElement = tmp->nextElement;
+    // předchozí první element uvolním a zmenším velikost listu
     free(tmp);
     list->currentLength--;
 }
@@ -185,8 +198,11 @@ void List_DeleteAfter(List *list)
         return;
     }
 
+    // uložím si ukazatel na prvek po aktivním prvku
     ListElementPtr tmp = list->activeElement->nextElement;
+    // nastavím prvek po aktiviním elementu na následující element
     list->activeElement->nextElement = tmp->nextElement;
+    // uvolním předchozí následující element a zmenším velikost listu
     free(tmp);
     list->currentLength--;
 }
@@ -207,6 +223,7 @@ void List_InsertAfter(List *list, int data)
         return;
     }
 
+    // alokuju nový prvek
     ListElementPtr new = (ListElementPtr)malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
@@ -214,8 +231,10 @@ void List_InsertAfter(List *list, int data)
         return;
     }
 
+    // nastavím hodnoty nového prvku
     new->data = data;
     new->nextElement = list->activeElement->nextElement;
+    // změním element po aktivním na můj nový element a přičtu velikost listu
     list->activeElement->nextElement = new;
     list->currentLength++;
 }
@@ -235,6 +254,7 @@ void List_GetValue(List *list, int *dataPtr)
         return;
     }
 
+    // hodnotu dataPtr nastavím na hodnotu aktivního elementu
     *dataPtr = list->activeElement->data;
 }
 
@@ -252,6 +272,7 @@ void List_SetValue(List *list, int data)
         return;
     }
 
+    // nastavím hodnotu aktivního elementu na data
     list->activeElement->data = data;
 }
 
@@ -269,6 +290,7 @@ void List_Next(List *list)
         return;
     }
 
+    // nastavím aktivní element na následující element po aktivním
     list->activeElement = list->activeElement->nextElement;
 }
 
