@@ -48,15 +48,12 @@ void receive_packet(DLList *packetLists, PacketPtr packet)
         }
 
         // jestli je list qos list plný, tak ho promažu
-        // TODO tady je něco špatně, logika je správná, ale blbě to maže
         if (curr->currentLength >= MAX_PACKET_COUNT)
         {
             DLL_First(curr);
 
             while (curr->activeElement != NULL)
             {
-                // printf("Aktivní paket { .id = %2d, .priority = %3d }\n", ((PacketPtr)curr->activeElement->data)->id, ((PacketPtr)curr->activeElement->data)->priority);
-
                 DLL_DeleteAfter(curr);
                 DLL_Next(curr);
             }
@@ -147,8 +144,8 @@ void send_packets(DLList *packetLists, DLList *outputPacketList, int maxPacketCo
             PacketPtr packet = (PacketPtr)curr_qos->list->activeElement->data;
 
             DLL_InsertLast(outputPacketList, (long)packet);
-            DLL_Next(curr);
-            DLL_DeleteBefore(curr);
+            DLL_DeleteFirst(curr);
+            DLL_First(curr);
         }
 
         DLL_Next(packetLists);
