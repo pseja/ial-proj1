@@ -105,7 +105,12 @@ void DLL_Dispose(DLList *list)
     while (curr != NULL)
     {
         DLLElementPtr next = curr->nextElement;
+
+        curr->previousElement = NULL;
+        curr->nextElement = NULL;
+        curr->data = 0;
         free(curr);
+
         curr = next;
     }
 
@@ -135,7 +140,7 @@ void DLL_InsertFirst(DLList *list, long data)
         return;
     }
 
-    // nastavím hodnoty nového prvku
+    // nastavím hodnoty nového elementu
     new->data = data;
     new->nextElement = list->firstElement;
     new->previousElement = NULL;
@@ -296,6 +301,9 @@ void DLL_DeleteFirst(DLList *list)
     }
 
     // uvolním předchozí první element a zmenším velikost
+    tmp->previousElement = NULL;
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }
@@ -335,6 +343,9 @@ void DLL_DeleteLast(DLList *list)
     }
 
     // uvolním předchozí poslední element a zmenším velikost
+    tmp->previousElement = NULL;
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }
@@ -369,6 +380,9 @@ void DLL_DeleteAfter(DLList *list)
     }
 
     // uvolním předchozího následníka aktivního elementu a zmenším velikost
+    tmp->previousElement = NULL;
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }
@@ -403,6 +417,9 @@ void DLL_DeleteBefore(DLList *list)
     }
 
     // uvolním předchozího předchůdce aktivního elementu a zmenším velikost
+    tmp->previousElement = NULL;
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }

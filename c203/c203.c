@@ -95,7 +95,7 @@ void Queue_Init(Queue *queue)
         return;
     }
 
-    // prolezu frontu a nastavím hodnotu každého prvku na '*'
+    // prolezu frontu a nastavím hodnotu každého element na '*'
     for (int i = 0; i < QUEUE_SIZE; i++)
     {
         queue->array[i] = '*';
@@ -233,7 +233,7 @@ void Queue_Enqueue(Queue *queue, char data)
         return;
     }
 
-    // nastavím prvek na free indexu na hodnotu data
+    // nastavím element na free indexu na hodnotu data
     queue->array[queue->freeIndex] = data;
     // posunu freeIndex
     queue->freeIndex = nextIndex(queue->freeIndex);

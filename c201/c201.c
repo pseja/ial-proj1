@@ -80,14 +80,19 @@ void List_Init(List *list)
  **/
 void List_Dispose(List *list)
 {
-    // loopuju od prvního prvku a postupně uvolňuju elementy, dokud není následující element NULL 
+    // loopuju od prvního elementu a postupně je uvolňuju, dokud není následující element NULL 
     // nextElement = NULL znamená, že jsem na konci listu a už není co dalšího uvolňovat
     ListElementPtr curr = list->firstElement;
 
     while (curr != NULL)
     {
         ListElementPtr next = curr->nextElement;
+
+        // zničím aktivní element z existence
+        curr->nextElement = NULL;
+        curr->data = 0;
         free(curr);
+
         curr = next;
     }
 
@@ -109,7 +114,7 @@ void List_Dispose(List *list)
  */
 void List_InsertFirst(List *list, int data)
 {
-    // alokuju nový prvek
+    // alokuju nový element
     ListElementPtr new = (ListElementPtr)malloc(sizeof(struct ListElement));
     if (new == NULL)
     {
@@ -117,7 +122,7 @@ void List_InsertFirst(List *list, int data)
         return;
     }
 
-    // nastavím hodnoty nového prvku
+    // nastavím hodnoty nového elementu
     new->data = data;
     new->nextElement = list->firstElement;
     // změním první element na můj nový element a přičtu velikost listu
@@ -179,7 +184,9 @@ void List_DeleteFirst(List *list)
     ListElementPtr tmp = list->firstElement;
     // nastavím první element na následující element
     list->firstElement = tmp->nextElement;
-    // předchozí první element uvolním a zmenším velikost listu
+    // předchozí první element zničím a uvolním a zmenším velikost listu
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }
@@ -198,11 +205,13 @@ void List_DeleteAfter(List *list)
         return;
     }
 
-    // uložím si ukazatel na prvek po aktivním prvku
+    // uložím si ukazatel na element po aktivním elementu
     ListElementPtr tmp = list->activeElement->nextElement;
-    // nastavím prvek po aktiviním elementu na následující element
+    // nastavím element po aktiviním elementu na následující element
     list->activeElement->nextElement = tmp->nextElement;
-    // uvolním předchozí následující element a zmenším velikost listu
+    // předchozí následující element zničím a uvolním a zmenším velikost listu
+    tmp->nextElement = NULL;
+    tmp->data = 0;
     free(tmp);
     list->currentLength--;
 }
