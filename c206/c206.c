@@ -98,7 +98,7 @@ void DLL_Init(DLList *list)
  */
 void DLL_Dispose(DLList *list)
 {
-    // loopuju od prvního prvku a postupně uvolňuju elementy, dokud není následující element NULL
+    // loopuju od prvního elementu a postupně uvolňuju elementy, dokud není následující element NULL
     // nextElement = NULL znamená, že jsem na konci listu a už není co dalšího uvolňovat
     DLLElementPtr curr = list->firstElement;
 

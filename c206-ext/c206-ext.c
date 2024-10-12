@@ -40,14 +40,14 @@ void receive_packet(DLList *packetLists, PacketPtr packet)
         QosPacketListPtr curr_qos = (QosPacketListPtr)packetLists->activeElement->data;
         DLList *curr = curr_qos->list;
 
-        // jestli není stejná priorita, tak jdu na další prvek
+        // jestli není stejná priorita, tak jdu na další element
         if (curr_qos->priority != packet->priority)
         {
             DLL_Next(packetLists);
             continue;
         }
 
-        // jestli je list qos list plný, tak ho promažu
+        // jestli je list qos list packetů plný, tak ho promažu
         if (curr->currentLength >= MAX_PACKET_COUNT)
         {
             DLL_First(curr);
@@ -59,7 +59,7 @@ void receive_packet(DLList *packetLists, PacketPtr packet)
             }
         }
 
-        // vložím packet do qos listu
+        // vložím packet do qos listu packetů
         DLL_InsertLast(curr, (long)packet);
 
         return;
@@ -71,10 +71,10 @@ void receive_packet(DLList *packetLists, PacketPtr packet)
     {
         return;
     }
-    // nastavím prioritu
+    // nastavím prioritu qos listu
     new->priority = packet->priority;
 
-    // vkládám podle priority od nejvyšší po nejmenší
+    // vkládám podle priority od nejvyšší po nejnižší
     DLL_First(packetLists);
     while (DLL_IsActive(packetLists) &&
            ((QosPacketListPtr)packetLists->activeElement->data)->priority > new->priority)
@@ -82,26 +82,28 @@ void receive_packet(DLList *packetLists, PacketPtr packet)
         DLL_Next(packetLists);
     }
 
+    // jestli jsem narazil na nižší priotu a mám aktivní element, tak ho vložím před něj
     if (DLL_IsActive(packetLists))
     {
         DLL_InsertBefore(packetLists, (long)new);
     }
+    // pokud nejsem na aktivním elementu, tak to znamená, že vkládám na začátek
     else
     {
         DLL_InsertFirst(packetLists, (long)new);
     }
 
-    // a nový dllist
+    // a nový dllist packetů
     new->list = malloc(sizeof(DLList));
     if (new->list == NULL)
     {
         return;
     }
 
-    // inicializuju list
+    // inicializuju list packetů
     DLL_Init(new->list);
 
-    // vložím packet do qos listu
+    // vložím packet do listu packetů
     DLL_InsertLast(new->list, (long)packet);
 }
 
@@ -136,15 +138,18 @@ void send_packets(DLList *packetLists, DLList *outputPacketList, int maxPacketCo
         DLL_First(curr);
         while (DLL_IsActive(curr))
         {
+            // pokud je výstupní packet list plný, tak nic nedělám
             if (outputPacketList->currentLength >= maxPacketCount)
             {
                 return;
             }
 
-            PacketPtr packet = (PacketPtr)curr_qos->list->activeElement->data;
-
-            DLL_InsertLast(outputPacketList, (long)packet);
+            // vložím packet to výstupního packet listu
+            DLL_InsertLast(outputPacketList, curr_qos->list->activeElement->data);
+            // vymažu ho z qos listu packetů
             DLL_DeleteFirst(curr);
+            // nastavím aktivní element na první element
+            // tohle je víc safe než DLL_Next -> DLL_DeleteBefore 
             DLL_First(curr);
         }
 
